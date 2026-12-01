@@ -1,0 +1,52 @@
+=== Ejemplo de la consigna + memoria de la sesión (thread_id=demo-cliente-102) ===
+Usuario: "¿Cuántos pedidos tuvo el cliente 102 y cuál fue el total?"
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=102)
+→ La herramienta devuelve: {"cliente_id": 102, "cliente": "Acme Logística S.A.", "pedidos": 3, "total": 14500, "detalle": [{"pedido_id": 5001, "fecha": "2026-09-03", "total": 4200}, {"pedido_id": 5017, "fecha": "2026-10-15", "total": 3800}, {"pedido_id": 5042, "fecha": "2026-11-20", "total": 6500}]}
+Respuesta: "El cliente 102 tuvo 3 pedidos y el total gastado fue de $14.500. ¿Querés saber algo más?"
+
+Usuario: "¿Y el último?"
+Respuesta: "El último pedido del cliente 102 fue el pedido 5042, realizado el 20 de noviembre de 2026, por un monto de $6.500."
+
+=== Multi-paso secuencial: el 2do paso necesita el resultado del 1ro (thread_id=demo-multipaso) ===
+Usuario: "¿Cuánto gastó en total la Panadería Rivas y cuándo fue su último pedido?"
+→ El agente decide usar la herramienta: buscar_cliente(nombre='Panadería Rivas')
+→ La herramienta devuelve: {"cantidad": 1, "clientes": [{"cliente_id": 101, "nombre": "Panadería Rivas", "ciudad": "Córdoba"}]}
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=101)
+→ La herramienta devuelve: {"cliente_id": 101, "cliente": "Panadería Rivas", "pedidos": 3, "total": 7500, "detalle": [{"pedido_id": 4980, "fecha": "2026-08-12", "total": 1800}, {"pedido_id": 5010, "fecha": "2026-09-21", "total": 2600}, {"pedido_id": 5038, "fecha": "2026-11-05", "total": 3100}]}
+Respuesta: "La Panadería Rivas gastó en total $7.500. Su último pedido fue el 5 de noviembre de 2026. ¿Quieres saber algo más?"
+
+=== Multi-paso: comparar dos clientes (la herramienta se llama 2 veces) (thread_id=demo-comparacion) ===
+Usuario: "¿Quién gastó más en total, el cliente 205 o el 206? ¿Por cuánta diferencia?"
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=205)
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=206)
+→ La herramienta devuelve: {"cliente_id": 205, "cliente": "García Hnos.", "pedidos": 2, "total": 7400, "detalle": [{"pedido_id": 5023, "fecha": "2026-10-02", "total": 2100}, {"pedido_id": 5047, "fecha": "2026-11-24", "total": 5300}]}
+→ La herramienta devuelve: {"cliente_id": 206, "cliente": "García & Asociados", "pedidos": 1, "total": 9900, "detalle": [{"pedido_id": 5031, "fecha": "2026-10-28", "total": 9900}]}
+Respuesta: "El cliente 206 (García & Asociados) gastó más en total, con $9.900, mientras que el cliente 205 (García Hnos.) gastó $7.400. La diferencia es de $2.500."
+
+=== Error de la herramienta → aclaración → segundo intento (thread_id=demo-reintento) ===
+Usuario: "¿Cuántos pedidos tiene la Ferretería El Tornilo?"
+→ El agente decide usar la herramienta: buscar_cliente(nombre='Ferretería El Tornilo')
+→ La herramienta devuelve: {"error": "No hay ningún cliente que se llame 'Ferretería El Tornilo'.", "sugerencias": ["Ferretería El Tornillo"]}
+Respuesta: "No encontré un cliente llamado "Ferretería El Tornilo". ¿Querías decir "Ferretería El Tornillo"?"
+
+Usuario: "Sí, esa"
+→ El agente decide usar la herramienta: buscar_cliente(nombre='Ferretería El Tornillo')
+→ La herramienta devuelve: {"cantidad": 1, "clientes": [{"cliente_id": 310, "nombre": "Ferretería El Tornillo", "ciudad": "La Plata"}]}
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=310)
+→ La herramienta devuelve: {"cliente_id": 310, "cliente": "Ferretería El Tornillo", "pedidos": 0, "total": 0, "detalle": []}
+Respuesta: "La Ferretería El Tornillo no tiene pedidos registrados hasta ahora. ¿Quieres saber algo más?"
+
+=== Información incompleta → pide aclaración (thread_id=demo-aclaracion) ===
+Usuario: "¿Cuántos pedidos tiene García?"
+→ El agente decide usar la herramienta: buscar_cliente(nombre='García')
+→ La herramienta devuelve: {"cantidad": 2, "clientes": [{"cliente_id": 205, "nombre": "García Hnos.", "ciudad": "Rosario"}, {"cliente_id": 206, "nombre": "García & Asociados", "ciudad": "Mendoza"}]}
+Respuesta: "Hay dos clientes con el nombre García: García Hnos. de Rosario y García & Asociados de Mendoza. ¿A cuál te referís?"
+
+Usuario: "El de Rosario"
+→ El agente decide usar la herramienta: buscar_pedidos(cliente_id=205)
+→ La herramienta devuelve: {"cliente_id": 205, "cliente": "García Hnos.", "pedidos": 2, "total": 7400, "detalle": [{"pedido_id": 5023, "fecha": "2026-10-02", "total": 2100}, {"pedido_id": 5047, "fecha": "2026-11-24", "total": 5300}]}
+Respuesta: "García Hnos. de Rosario tiene 2 pedidos realizados."
+
+=== Persistencia: misma sesión después de reiniciar (SQLite) (thread_id=demo-cliente-102) ===
+Usuario: "Recordame de qué cliente estábamos hablando y cuánto gastó en total."
+Respuesta: "Estábamos hablando del cliente Acme Logística S.A., que gastó un total de $14.500."
