@@ -46,6 +46,7 @@ graph LR
 │   ├── traza_react.log    # traza de ejecución real, legible
 │   └── traza_react.json   # la misma traza, estructurada
 ├── tests/           # tests sin red ni API key
+├── evaluacion.md    # checklist de la consigna y salida de los tests
 ├── .env.example
 └── requirements.txt
 ```
